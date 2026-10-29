@@ -1,14 +1,11 @@
-// GA4 integration layer.
-// We will configure the Google tag and event tracking here together.
-// Keeping analytics separate from the UI makes the integration easier to study.
 
 export function trackEvent(eventName, parameters = {}) {
-  if (typeof window.gtag !== 'function') {
-    console.log('[GA4 not configured]', eventName, parameters);
-    return;
-  }
+  window.dataLayer = window.dataLayer || [];
 
-  window.gtag('event', eventName, parameters);
+  window.dataLayer.push({
+    ...parameters,
+    event: eventName
+  });
 }
 
 export function trackPageView(pagePath, pageTitle) {
