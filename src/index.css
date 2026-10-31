@@ -211,3 +211,49 @@ footer {
     gap: 8px;
   }
 }
+
+
+.consent-banner {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(900px, calc(100% - 32px));
+  background: #ffffff;
+  color: #222222;
+  padding: 24px;
+  border-radius: 12px;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.18);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+  z-index: 1000;
+}
+
+.consent-content h3 {
+  margin: 0 0 8px;
+}
+
+.consent-content p {
+  margin: 0;
+  line-height: 1.5;
+  color: #555555;
+}
+
+.consent-actions {
+  display: flex;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+@media (max-width: 650px) {
+  .consent-banner {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .consent-actions {
+    flex-direction: column;
+  }
+}

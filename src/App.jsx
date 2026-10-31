@@ -1,10 +1,33 @@
-import { useState } from 'react';
+
+import { useState, useEffect } from 'react';
 import { products } from './data/products';
 import { trackEvent } from './analytics/ga4';
 
 function App() {
   const [query, setQuery] = useState('');
   const [cart, setCart] = useState([]);
+
+  // Read the visitor's previous consent choice
+  const [consentChoice, setConsentChoice] = useState(
+    () => localStorage.getItem('novaShopAnalyticsConsent')
+  );
+
+  // Send the consent choice to GTM
+  useEffect(() => {
+    if (consentChoice === null) return;
+
+    window.dataLayer = window.dataLayer || [];
+
+    window.dataLayer.push({
+      event: 'nova_consent_update',
+      analyticsConsent: consentChoice
+    });
+  }, [consentChoice]);
+
+  function handleConsent(choice) {
+    localStorage.setItem('novaShopAnalyticsConsent', choice);
+    setConsentChoice(choice);
+  }
 
   const filteredProducts = products.filter((product) =>
     product.name.toLowerCase().includes(query.toLowerCase())
@@ -117,7 +140,10 @@ function App() {
                 <div className="bottom">
                   <strong>${product.price.toFixed(2)}</strong>
                   <div>
-                    <button className="secondary" onClick={() => viewProduct(product)}>
+                    <button
+                      className="secondary"
+                      onClick={() => viewProduct(product)}
+                    >
                       View
                     </button>
                     <button onClick={() => addToCart(product)}>
@@ -135,6 +161,31 @@ function App() {
         <span>NovaShop</span>
         <span>GA4 integration learning project</span>
       </footer>
+
+      {consentChoice === null && (
+        <div className="consent-banner">
+          <div className="consent-content">
+            <h3>Your privacy matters</h3>
+            <p>
+              We'd like to use analytics cookies to understand how visitors
+              interact with NovaShop and improve your shopping experience.
+              You can accept or reject analytics tracking.
+            </p>
+          </div>
+
+          <div className="consent-actions">
+            <button onClick={() => handleConsent('granted')}>
+              Accept Analytics
+            </button>
+            <button
+              className="secondary"
+              onClick={() => handleConsent('denied')}
+            >
+              Reject
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
