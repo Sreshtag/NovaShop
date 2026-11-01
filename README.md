@@ -1,36 +1,42 @@
-# NovaShop — GA4 Engagement Lab
+# NovaShop – Salesforce Data Cloud Integration
 
-A deliberately simple React/Vite storefront used to learn GA4 web engagement tracking and later Salesforce Data Cloud ingestion.
+NovaShop is a demo e-commerce website built to explore website tracking through Google Analytics 4 and Salesforce Data Cloud.
 
-## Run
+### 1. Tracking Architecture
 
-```bash
-npm install
-npm run dev
-```
+**Path 1: Google Analytics 4**
 
-## Current analytics events
+NovaShop → Google Tag Manager → Google Analytics 4
 
-The app contains an isolated analytics layer at:
+- GTM manages and fires the GA4 tags.
+- GA4 collects website and ecommerce events for analytics.
+- Events include `page_view`, `search`, `view_item`, `add_to_cart`, and `begin_checkout`.
 
-`src/analytics/ga4.js`
+**Path 2: Salesforce Data Cloud**
 
-Currently instrumented:
+NovaShop → Salesforce GA4 Web SDK → Salesforce Data Cloud
 
-- `search`
-- `view_item`
-- `add_to_cart`
-- `begin_checkout`
+- Salesforce's GA4-specific Web SDK captures website interactions.
+- Events are sent to Salesforce Data Cloud for ingestion and web engagement tracking.
+- This is a separate integration from the GA4 tag configured in GTM.
 
-GA4 is intentionally NOT configured yet. The next step is to create a GA4 Web Data Stream and add the Measurement ID to the Google tag.
+The two paths may capture overlapping events, but sending an event to GA4 does not automatically mean it has been sent to Data Cloud.
 
-## Learning path
+### 2. NovaShop Implementation
 
-1. GA4 Web Data Stream
-2. Google tag / Measurement ID
-3. Verify `page_view`
-4. Verify ecommerce events in DebugView
-5. Inspect event parameters
-6. Design the ingestion schema
-7. Connect the engagement data to Salesforce Data Cloud
-8. Map data to DLO/DMO and identity resolution
+- Built using React and Vite.
+- Integrated GTM and GA4.
+- Implemented ecommerce event tracking with product details such as item ID, name, category, price, and quantity.
+- Added an event monitor to observe events dispatched by the Salesforce Web SDK.
+
+### 3. Consent Management
+
+- Added a consent banner to capture analytics preferences.
+- Stored consent choices in local storage.
+- Updated Google Consent Mode through a GTM custom template.
+- Grant analytics consent and ensure the GA4 tag is published in GTM when testing the GA4 tracking path.
+
+### 4. Resources
+
+- [Salesforce – GA4 Web Connector Documentation](https://developer.salesforce.com/docs/data/data-cloud-int/guide/c360-a-web-connector-ga4.html)
+- [Salesforce Data Cloud GA4 Integration – Video Tutorial](https://www.youtube.com/watch?v=FVyOcxtP348&list=PLgIMQe2PKPSK3dvC28JnrHwPNg1xqsdvu&index=3)

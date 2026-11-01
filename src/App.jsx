@@ -6,13 +6,14 @@ import { trackEvent } from './analytics/ga4';
 function App() {
   const [query, setQuery] = useState('');
   const [cart, setCart] = useState([]);
+  const [salesforceEvents, setSalesforceEvents] = useState([]);
 
   // Read the visitor's previous consent choice
   const [consentChoice, setConsentChoice] = useState(
     () => localStorage.getItem('novaShopAnalyticsConsent')
   );
 
-  // Send the consent choice to GTM
+  // Send consent choice to GTM
   useEffect(() => {
     if (consentChoice === null) return;
 
@@ -23,6 +24,43 @@ function App() {
       analytics_storage: consentChoice
     });
   }, [consentChoice]);
+
+  // Listen for Salesforce Web SDK events
+  useEffect(() => {
+    function handleSalesforceEvent(event) {
+    const actionEvent = event.detail?.actionEvent;
+    const interaction = actionEvent?.interaction;
+
+    const eventName = interaction?.name || 'Salesforce interaction';
+
+    const eventSource = interaction?.['gtm.uniqueEventId']
+        ? 'GA4 / GTM'
+        : 'Salesforce Web SDK';
+
+    setSalesforceEvents((current) => [
+        {
+            id: Date.now() + Math.random(),
+            name: eventName,
+            source: eventSource,
+            time: new Date().toLocaleTimeString()
+        },
+        ...current
+    ].slice(0, 10));
+}
+
+    document.addEventListener(
+      'interactions:onEventSend',
+      handleSalesforceEvent
+    );
+
+
+    return () => {
+      document.removeEventListener(
+        'interactions:onEventSend',
+        handleSalesforceEvent
+      );
+    };
+  }, []);
 
   function handleConsent(choice) {
     localStorage.setItem('novaShopAnalyticsConsent', choice);
@@ -76,7 +114,10 @@ function App() {
   function beginCheckout() {
     if (!cart.length) return;
 
-    const value = cart.reduce((sum, item) => sum + item.price, 0);
+    const value = cart.reduce(
+      (sum, item) => sum + item.price,
+      0
+    );
 
     trackEvent('begin_checkout', {
       currency: 'USD',
@@ -90,7 +131,9 @@ function App() {
       }))
     });
 
-    alert('Checkout event sent. We will connect this to a real checkout flow later.');
+    alert(
+      'Checkout event sent. We will connect this to a real checkout flow later.'
+    );
   }
 
   return (
@@ -113,9 +156,47 @@ function App() {
             <h1>Shop. Interact. Track.</h1>
             <p>
               This storefront is intentionally simple. The goal is to generate
-              realistic customer engagement events for GA4 and, later, Salesforce Data Cloud.
+              realistic customer engagement events for GA4 and Salesforce Data Cloud.
             </p>
           </div>
+        </section>
+
+        {/* Salesforce Data Cloud Event Monitor */}
+        <section className="event-monitor">
+          <div className="monitor-header">
+            <div>
+              <p className="eyebrow">SALESFORCE INTEGRATION</p>
+              <h2>Data Cloud Event Monitor</h2>
+            </div>
+
+            <span className="monitor-status">SDK Events</span>
+          </div>
+
+          {salesforceEvents.length === 0 ? (
+            <p className="empty-events">
+              No Salesforce events detected yet.
+              Start interacting with NovaShop!
+            </p>
+          ) : (
+            <div className="event-list">
+              {salesforceEvents.map((item) => (
+                <div className="event-row" key={item.id}>
+                  <div className="event-check">✓</div>
+
+                  <div className="event-info">
+                    <strong>{item.name}</strong>
+                    <strong>{item.source}</strong>
+                    <strong>{item.time}</strong>
+                    <span>
+                      Salesforce Event API request dispatched
+                    </span>
+                  </div>
+
+                  <time>{item.time}</time>
+                </div>
+              ))}
+            </div>
+          )}
         </section>
 
         <section className="toolbar">
@@ -124,6 +205,7 @@ function App() {
             onChange={(e) => search(e.target.value)}
             placeholder="Search products..."
           />
+
           <button onClick={beginCheckout}>
             Begin Checkout ({cart.length})
           </button>
@@ -132,13 +214,18 @@ function App() {
         <section className="products">
           {filteredProducts.map((product) => (
             <article className="card" key={product.id}>
-              <div className="product-image">{product.category}</div>
+              <div className="product-image">
+                {product.category}
+              </div>
+
               <div className="card-content">
                 <p className="category">{product.category}</p>
                 <h2>{product.name}</h2>
                 <p>{product.description}</p>
+
                 <div className="bottom">
                   <strong>${product.price.toFixed(2)}</strong>
+
                   <div>
                     <button
                       className="secondary"
@@ -146,6 +233,7 @@ function App() {
                     >
                       View
                     </button>
+
                     <button onClick={() => addToCart(product)}>
                       Add to cart
                     </button>
@@ -159,7 +247,7 @@ function App() {
 
       <footer>
         <span>NovaShop</span>
-        <span>GA4 integration learning project</span>
+        <span>GA4 + Salesforce Data Cloud Integration Lab</span>
       </footer>
 
       {consentChoice === null && (
@@ -177,6 +265,7 @@ function App() {
             <button onClick={() => handleConsent('granted')}>
               Accept Analytics
             </button>
+
             <button
               className="secondary"
               onClick={() => handleConsent('denied')}
