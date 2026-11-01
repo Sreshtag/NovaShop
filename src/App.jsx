@@ -20,7 +20,7 @@ function App() {
 
     window.dataLayer.push({
       event: 'nova_consent_update',
-      analyticsConsent: consentChoice
+      analytics_storage: consentChoice
     });
   }, [consentChoice]);
 
